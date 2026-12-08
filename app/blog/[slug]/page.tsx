@@ -42,7 +42,8 @@ export function generateStaticParams() { return getStaticPostPaths() }
 // Only slugs from generateStaticParams are valid routes; drafts and unknown
 // slugs 404 at runtime instead of server-rendering on demand.
 export const dynamicParams = false
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
+export async function generateMetadata({ params: paramsPromise }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await paramsPromise;
   const p = getPostBySlug(params.slug)
   if (!p || p.draft) return {}
   const url = `${SITE.baseUrl}/blog/${p.slug}/`
@@ -50,7 +51,8 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
 }
 function formatDate(iso:string){return new Date(iso).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'})}
 
-export default function BlogPostPage({ params }: { params: { slug: string } }) {
+export default async function BlogPostPage({ params: paramsPromise }: { params: Promise<{ slug: string }> }) {
+  const params = await paramsPromise;
   const p = getPostBySlug(params.slug)
   if (!p || p.draft) notFound()
   // Parent hub (if this post is a silo spoke) drives the breadcrumb + backlink.

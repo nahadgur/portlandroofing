@@ -6,12 +6,14 @@ import { getNeighborhoodImage } from '@/lib/neighborhoodImages'
 import { SITE } from '@/lib/config'
 export const dynamicParams = false
 export function generateStaticParams() { return getStaticNeighborhoodPaths() }
-export function generateMetadata({params}:{params:{neighborhood:string}}):Metadata {
+export async function generateMetadata({ params: paramsPromise }: {params:Promise<{neighborhood:string}>}): Promise<Metadata> {
+  const params = await paramsPromise;
   const n=getNeighborhoodBySlug(params.neighborhood)
   if(!n) return {}
   return {title:`Roofing in ${n.name}: Repairs, Replacement & Planning`,description:n.description,alternates:{canonical:`${SITE.baseUrl}/portland/${n.slug}/`}}
 }
-export default function NeighborhoodPage({params}:{params:{neighborhood:string}}) {
+export default async function NeighborhoodPage({ params: paramsPromise }: {params:Promise<{neighborhood:string}>}) {
+  const params = await paramsPromise;
   const n=getNeighborhoodBySlug(params.neighborhood)
   if(!n) notFound()
   return <EditorialPage title={`Roofing in ${n.name}`} description={n.description} imageUrl={getNeighborhoodImage(n.slug)} sections={[

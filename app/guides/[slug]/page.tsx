@@ -13,14 +13,16 @@ import { breadcrumbSchema, faqSchema, articleSchema } from '@/lib/schema'
 import ModalTriggerBtn from '@/components/ModalTriggerBtn'
 
 export function generateStaticParams() { return getStaticGuidePaths() }
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
+export async function generateMetadata({ params: paramsPromise }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await paramsPromise;
   const g = getGuideBySlug(params.slug)
   if (!g) return {}
   const url = `${SITE.baseUrl}/guides/${g.slug}`
   return { title:g.title, description:g.description, alternates:{canonical:url}, openGraph:{title:g.title,description:g.description,url,type:'article'} }
 }
 
-export default function GuidePage({ params }: { params: { slug: string } }) {
+export default async function GuidePage({ params: paramsPromise }: { params: Promise<{ slug: string }> }) {
+  const params = await paramsPromise;
   const g = getGuideBySlug(params.slug)
   if (!g) notFound()
   const related = guides.filter(x=>x.slug!==g.slug&&(x.category===g.category||x.featured)).slice(0,2)

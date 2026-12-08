@@ -5,11 +5,13 @@ import { getNeighborhoodBySlug, getStaticNeighborhoodPaths } from '@/lib/neighbo
 import { SITE } from '@/lib/config'
 export function generateStaticParams() { return getStaticNeighborhoodPaths() }
 export const dynamicParams=false
-export function generateMetadata({params}:{params:{neighborhood:string}}):Metadata {
+export async function generateMetadata({ params: paramsPromise }: {params:Promise<{neighborhood:string}>}): Promise<Metadata> {
+  const params = await paramsPromise;
   const n=getNeighborhoodBySlug(params.neighborhood)
   return n ? {title:`${n.name} Roofing Costs: Compare Your Quotes`,description:`A worksheet for comparing roof replacement and repair bids in ${n.name}.`,alternates:{canonical:`${SITE.baseUrl}/pdx-cost-index/${n.slug}/`}} : {}
 }
-export default function NeighborhoodCostPage({params}:{params:{neighborhood:string}}) {
+export default async function NeighborhoodCostPage({ params: paramsPromise }: {params:Promise<{neighborhood:string}>}) {
+  const params = await paramsPromise;
   const n=getNeighborhoodBySlug(params.neighborhood)
   if(!n) notFound()
   return <EditorialPage title={`${n.name} roofing costs`} description="Compare property-specific bids. We do not have a verified local price dataset to report a neighborhood average." imageUrl="/images/hero-cost-index.jpeg" sections={[
